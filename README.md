@@ -1,4 +1,4 @@
-<p align="center"><a href="https://github.com/lyswhut/lx-music-mobile"><img width="200" src="https://github.com/lyswhut/lx-music-mobile/blob/master/doc/images/icon.png" alt="lx-music logo"></a></p>
+<p align="center"><a href="https://github.com/lyswhut/lx-music-mobile"><img width="200" src="./doc/images/icon.png" alt="lx-music logo"></a></p>
 
 <h1 align="center">LX Music 移动版</h1>
 
@@ -12,7 +12,25 @@
   <!-- <a href="https://github.com/lyswhut/lx-music-mobile/blob/master/LICENSE"><img src="https://img.shields.io/github/license/lyswhut/lx-music-mobile" alt="License"></a> -->
 </p>
 
-<p align="center">一个基于 React Native 开发的音乐软件</p>
+<p align="center">基于 LX Music v1.9.4 的 Android 界面改版</p>
+
+## 本分支功能
+
+- 竖屏首页提供搜索、最近播放、本地音乐、音源管理、排行榜和推荐歌单入口。界面布局参考 [MusicFree](https://github.com/maotoumao/MusicFree)。
+- 底部迷你播放器支持播放、暂停和查看队列。全屏播放器可切换封面与歌词。
+- 歌单、榜单详情、本地音乐和最近播放的曲目列表上方显示「全部播放」及曲目数。搜索结果可点按单首歌曲播放。
+- 最近播放记录保存在当前设备，最多保留 100 首，可重播或清空。
+- 首页、列表、播放按钮和播放器沿用洛雪的主题设置，支持切换原有主题并显示主题壁纸。
+
+### 安装 Android 测试包
+
+本地生成的通用安装包为 `build/android/LX-Music-v1.9.4-PlayAll-Themes-Universal.apk`，可覆盖使用同一签名的上一版测试包。洛雪官方版使用不同的签名，换装前请先备份歌单，再卸载官方版。
+
+### 启用内置聚合音源
+
+打开 **首页 → 音源管理 → 启用内置聚合音源**。Android 安装包包含来自 [pdone/lx-music-source 的快照](https://github.com/pdone/lx-music-source/tree/2792bff97ef92fbc8239e1a46d782f71a646ed2e) 的 17 个社区音源。聚合脚本按歌曲平台和音质尝试匹配线路，在线播放取决于上游服务当时的可用性。
+
+也可在「音源管理 → 自定义源管理 → 导入」中手动添加自定义源。
 
 ## 说明
 
@@ -29,15 +47,11 @@
 *桌面版项目地址：<https://github.com/lyswhut/lx-music-desktop>*<br>
 *LX Music 项目发展调整与新项目计划：https://github.com/lyswhut/lx-music-desktop/issues/1912*
 
-软件变化请查看[更新日志](https://github.com/lyswhut/lx-music-mobile/blob/master/CHANGELOG.md)。
-
-软件下载请查看 [GitHub Releases](https://github.com/lyswhut/lx-music-mobile/releases)。
+上游版本变化请查看[更新日志](./CHANGELOG.md)。洛雪官方安装包见[上游 GitHub Releases](https://github.com/lyswhut/lx-music-mobile/releases)。
 
 使用常见问题请参阅[移动版常见问题](https://lyswhut.github.io/lx-music-doc/mobile/faq)。
 
-目前本项目的原始发布地址只有 [**GitHub**](https://github.com/lyswhut/lx-music-mobile/releases)，其他渠道均为第三方转载发布，与本项目无关！
-
-为了提高使用门槛，本软件内的默认设置、UI 操作不以新手友好为目标，所以使用前建议先根据你的喜好浏览调整一遍软件设置，阅读一遍[音乐播放列表机制](https://lyswhut.github.io/lx-music-doc/mobile/faq/playlist)。
+歌曲如何加入播放队列，以及各类列表的区别，见上游文档中的[音乐播放列表机制](https://lyswhut.github.io/lx-music-doc/mobile/faq/playlist)。
 
 ### 数据同步服务
 
@@ -45,7 +59,7 @@
 
 ## 贡献代码
 
-本项目欢迎 PR，但为了 PR 能顺利合并，需要注意以下几点：
+向洛雪上游提交 PR 时，请遵循以下要求。
 
 - 对于添加新功能的 PR，建议在提交 PR 前先创建 Issue 进行说明，以确认该功能是否确实需要；
 - 对于修复 bug 的 PR，请提供修复前后的说明及重现方式；
