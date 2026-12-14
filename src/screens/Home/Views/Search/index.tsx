@@ -14,6 +14,7 @@ import { createStyle } from '@/utils/tools'
 import TipList, { type TipListType } from './TipList'
 import List, { type ListType } from './List'
 import { addHistoryWord } from '@/core/search/search'
+import { useNavActiveId } from '@/store/common/hook'
 
 
 interface SearchInfo {
@@ -22,13 +23,24 @@ interface SearchInfo {
   searchType: 'music' | 'songlist'
 }
 
-export default () => {
+export default ({ focusOnEntry = false }: { focusOnEntry?: boolean }) => {
   const headerBarRef = useRef<HeaderBarType>(null)
   const searchTipListRef = useRef<TipListType>(null)
   const listRef = useRef<ListType>(null)
   const layoutHeightRef = useRef<number>(0)
   const searchInfo = useRef<SearchInfo>({ temp_source: 'kw', source: 'kw', searchType: 'music' })
   const timeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const navId = useNavActiveId()
+
+  useEffect(() => {
+    if (!focusOnEntry) return
+    if (navId != 'nav_search') {
+      headerBarRef.current?.blur()
+      return
+    }
+    const frame = requestAnimationFrame(() => { headerBarRef.current?.focus() })
+    return () => { cancelAnimationFrame(frame) }
+  }, [focusOnEntry, navId])
 
   useEffect(() => {
     void getSearchSetting().then(info => {
@@ -101,6 +113,7 @@ export default () => {
     <View style={styles.container}>
       <HeaderBar
         ref={headerBarRef}
+        portrait={focusOnEntry}
         onSourceChange={handleSourceChange}
         onTipSearch={handleTipSearch}
         onSearch={handleSearch}

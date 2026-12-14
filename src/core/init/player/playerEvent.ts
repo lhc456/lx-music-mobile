@@ -5,6 +5,7 @@ import { isActive } from '@/utils/tools'
 import BackgroundTimer from 'react-native-background-timer'
 import playerState from '@/store/player/state'
 import { setNowPlayTime } from '@/core/player/progress'
+import { recordRecentPlayback, updateRecentArtwork } from '@/core/player/recentHistory'
 
 
 export default () => {
@@ -75,6 +76,15 @@ export default () => {
   const handlePlaying = () => {
     setStatusText('')
     clearLoadingTimeout()
+    const trackId = global.lx.playerTrackId
+    const music = playerState.playMusicInfo.musicInfo
+    if (music && trackId?.startsWith(`${music.id}__//`)) {
+      recordRecentPlayback(trackId, music, playerState.musicInfo.pic ?? null)
+    }
+  }
+
+  const handlePicUpdated = () => {
+    updateRecentArtwork(playerState.musicInfo.id, playerState.musicInfo.pic ?? null)
   }
 
   const handleEmpied = () => {
@@ -131,6 +141,7 @@ export default () => {
   // global.app_event.on('playerLoadeddata', handleLoadeddata)
   // global.app_event.on('playerCanplay', handleCanplay)
   global.app_event.on('playerPlaying', handlePlaying)
+  global.app_event.on('picUpdated', handlePicUpdated)
   global.app_event.on('playerWaiting', handleWating)
   global.app_event.on('playerEmptied', handleEmpied)
   global.app_event.on('playerError', handleError)

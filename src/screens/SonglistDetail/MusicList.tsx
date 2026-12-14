@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import OnlineList, { type OnlineListType, type OnlineListProps } from '@/components/OnlineList'
 import { clearListDetail, getListDetail, setListDetail, setListDetailInfo } from '@/core/songlist'
 import songlistState from '@/store/songlist/state'
@@ -18,6 +18,7 @@ export default forwardRef<MusicListType, MusicListProps>(({ componentId }, ref) 
   const listRef = useRef<OnlineListType>(null)
   const headerRef = useRef<HeaderType>(null)
   const isUnmountedRef = useRef(false)
+  const [trackCount, setTrackCount] = useState(0)
   const info = useListInfo()
 
   useImperativeHandle(ref, () => ({
@@ -25,8 +26,10 @@ export default forwardRef<MusicListType, MusicListProps>(({ componentId }, ref) 
       clearListDetail()
       const listDetailInfo = songlistState.listDetailInfo
       listRef.current?.setList([])
+      setTrackCount(0)
       if (listDetailInfo.id == id && listDetailInfo.source == source && listDetailInfo.list.length) {
         requestAnimationFrame(() => {
+          setTrackCount(listDetailInfo.list.length ? Math.max(listDetailInfo.list.length, listDetailInfo.total) : 0)
           listRef.current?.setList(listDetailInfo.list)
           headerRef.current?.setInfo({
             name: (info.name || listDetailInfo.info.name) ?? '',
@@ -51,6 +54,7 @@ export default forwardRef<MusicListType, MusicListProps>(({ componentId }, ref) 
           const result = setListDetail(listDetail, id, page)
           if (isUnmountedRef.current) return
           requestAnimationFrame(() => {
+            setTrackCount(result.list.length ? Math.max(result.list.length, result.total) : 0)
             headerRef.current?.setInfo({
               name: (info.name || listDetailInfo.info.name) ?? '',
               // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
@@ -88,6 +92,7 @@ export default forwardRef<MusicListType, MusicListProps>(({ componentId }, ref) 
     getListDetail(songlistState.listDetailInfo.id, songlistState.listDetailInfo.source, page, true).then((listDetail) => {
       const result = setListDetail(listDetail, songlistState.listDetailInfo.id, page)
       if (isUnmountedRef.current) return
+      setTrackCount(result.list.length ? Math.max(result.list.length, result.total) : 0)
       listRef.current?.setList(result.list)
       listRef.current?.setStatus(songlistState.listDetailInfo.maxPage <= page ? 'end' : 'idle')
     }).catch(() => {
@@ -101,6 +106,7 @@ export default forwardRef<MusicListType, MusicListProps>(({ componentId }, ref) 
     getListDetail(songlistState.listDetailInfo.id, songlistState.listDetailInfo.source, page).then((listDetail) => {
       const result = setListDetail(listDetail, songlistState.listDetailInfo.id, page)
       if (isUnmountedRef.current) return
+      setTrackCount(result.list.length ? Math.max(result.list.length, result.total) : 0)
       listRef.current?.setList(result.list, true)
       listRef.current?.setStatus(songlistState.listDetailInfo.maxPage <= page ? 'end' : 'idle')
     }).catch(() => {
@@ -109,8 +115,7 @@ export default forwardRef<MusicListType, MusicListProps>(({ componentId }, ref) 
     })
   }
 
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const header = useMemo(() => <Header ref={headerRef} componentId={componentId} />, [])
+  const header = useMemo(() => <Header ref={headerRef} componentId={componentId} trackCount={trackCount} />, [componentId, trackCount])
 
   return <OnlineList
     ref={listRef}

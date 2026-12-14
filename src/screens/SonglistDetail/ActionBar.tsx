@@ -1,71 +1,40 @@
 import { memo } from 'react'
-import { View } from 'react-native'
-import Button from '@/components/common/Button'
-
-import { createStyle } from '@/utils/tools'
-import { pop } from '@/navigation'
-import { useTheme } from '@/store/theme/hook'
-import commonState from '@/store/common/state'
+import { Pressable, StyleSheet } from 'react-native'
+import { Icon } from '@/components/common/Icon'
 import Text from '@/components/common/Text'
+import PlayAllBar from '@/components/player/PlayAllBar'
 import { handleCollect, handlePlay } from './listAction'
 import songlistState from '@/store/songlist/state'
 import { useI18n } from '@/lang'
+import { useMusicHubPalette } from '@/theme/musicHubPalette'
 import { useListInfo } from './state'
-// import { NAV_SHEAR_NATIVE_IDS } from '@/config/constant'
+import { toast } from '@/utils/tools'
 
-export default memo(() => {
-  const theme = useTheme()
+export default memo(function ActionBar({ trackCount }: { trackCount: number }) {
   const t = useI18n()
+  const palette = useMusicHubPalette()
   const info = useListInfo()
 
-  const back = () => {
-    void pop(commonState.componentIds.songlistDetail!)
+  const playAll = async() => {
+    const detail = songlistState.listDetailInfo
+    await handlePlay(info.id, info.source, detail.id == info.id && detail.source == info.source ? detail.list : undefined)
   }
 
-  const handlePlayAll = () => {
-    if (!songlistState.listDetailInfo.info.name) return
-    void handlePlay(info.id, info.source, songlistState.listDetailInfo.list)
-  }
-
-  const handleCollection = () => {
-    if (!songlistState.listDetailInfo.info.name) return
-    void handleCollect(info.id, info.source, songlistState.listDetailInfo.info.name || info.name)
+  const collect = () => {
+    const title = songlistState.listDetailInfo.info.name
+    if (title) void handleCollect(info.id, info.source, title).catch(() => { toast(t('list_error')) })
   }
 
   return (
-    <View style={styles.container}>
-      <Button onPress={handleCollection} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('collect_songlist')}</Text>
-      </Button>
-      <Button onPress={handlePlayAll} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('play_all')}</Text>
-      </Button>
-      <Button onPress={back} style={styles.controlBtn}>
-        <Text style={{ ...styles.controlBtnText, color: theme['c-button-font'] }}>{t('back')}</Text>
-      </Button>
-    </View>
+    <PlayAllBar count={trackCount} onPress={playAll}>
+      <Pressable accessibilityRole="button" onPress={collect} style={styles.collect}>
+        <Icon name="love" size={16} color={palette.accent} />
+        <Text size={14} color={palette.text}>{t('collect_songlist')}</Text>
+      </Pressable>
+    </PlayAllBar>
   )
 })
 
-const styles = createStyle({
-  container: {
-    flexDirection: 'row',
-    width: '100%',
-    flexGrow: 0,
-    flexShrink: 0,
-  },
-  controlBtn: {
-    flexGrow: 1,
-    flexShrink: 1,
-    width: '33%',
-    paddingTop: 12,
-    paddingBottom: 12,
-    paddingLeft: 10,
-    paddingRight: 10,
-  },
-  controlBtnText: {
-    fontSize: 13,
-    textAlign: 'center',
-  },
+const styles = StyleSheet.create({
+  collect: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
 })
-

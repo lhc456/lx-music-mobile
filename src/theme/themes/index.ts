@@ -47,17 +47,17 @@ type ExtInfoKey = keyof LX.Theme['config']['extInfo']
 const varColorRxp = /^var\((.+)\)$/
 export const buildActiveThemeColors = (theme: LX.Theme): LX.ActiveTheme => {
   let bgImg: ImageSourcePropType | undefined
-  if (theme.isCustom) {
-    if (theme.config.extInfo['bg-image']) {
-      theme.config.extInfo['bg-image'] =
-        isUrl(theme.config.extInfo['bg-image'])
-          ? theme.config.extInfo['bg-image']
-          : `${privateStorageDirectoryPath}/theme_images/${theme.config.extInfo['bg-image']}`
-    }
-  } else {
-    const extInfo = (theme as LocalTheme).config.extInfo
-    if (extInfo['bg-image']) {
-      if (!theme.isDark || !settingState.setting['theme.hideBgDark']) bgImg = BG_IMAGES[extInfo['bg-image']]
+  if (!theme.isDark || !settingState.setting['theme.hideBgDark']) {
+    if (theme.isCustom) {
+      const image = theme.config.extInfo['bg-image']
+      if (image) {
+        const uri = isUrl(image) || image.startsWith('file://') ? image
+          : image.startsWith('/') ? `file://${image}` : `file://${privateStorageDirectoryPath}/theme_images/${image}`
+        bgImg = { uri }
+      }
+    } else {
+      const image = (theme as LocalTheme).config.extInfo['bg-image']
+      if (image) bgImg = BG_IMAGES[image]
     }
   }
 

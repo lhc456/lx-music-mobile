@@ -23,6 +23,7 @@ export default {
     global.state_event.componentIdsUpdated({ ...state.componentIds })
   },
   setNavActiveId(id: InitState['navActiveId']) {
+    state.previousNavActiveId = state.navActiveId
     state.navActiveId = id
     if (id != 'nav_setting') state.lastNavActiveId = id
     global.state_event.navActiveIdUpdated(id)

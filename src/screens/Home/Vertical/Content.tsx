@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import DrawerNav from './DrawerNav'
 import Header from './Header'
 import Main from './Main'
+import Footer from './Footer'
 import { useSettingValue } from '@/store/setting/hook'
 import { COMPONENT_IDS } from '@/config/constant'
 import DrawerLayoutFixed, { type DrawerLayoutFixedType } from '@/components/common/DrawerLayoutFixed'
@@ -36,7 +37,7 @@ const Content = () => {
   return (
     <DrawerLayoutFixed
       ref={drawer}
-      widthPercentage={0.7}
+      widthPercentage={0.82}
       widthPercentageMax={MAX_WIDTH}
       visibleNavNames={[COMPONENT_IDS.home]}
       // drawerWidth={width}
@@ -45,8 +46,7 @@ const Content = () => {
     >
       <Header />
       <Main />
-      {/* <View style={styles.container}>
-      </View> */}
+      <Footer />
     </DrawerLayoutFixed>
   )
 }

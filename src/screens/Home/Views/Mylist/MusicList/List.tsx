@@ -8,7 +8,7 @@ import { getListPosition, getListPrevSelectId, saveListPosition } from '@/utils/
 // import { useMusicList } from '@/store/list/hook'
 import { getListMusics, setActiveList } from '@/core/list'
 import ListItem, { ITEM_HEIGHT } from './ListItem'
-import { createStyle, getRowInfo } from '@/utils/tools'
+import { createStyle, getRowInfo, toast } from '@/utils/tools'
 import { usePlayInfo, usePlayMusicInfo } from '@/store/player/hook'
 import type { Position } from './ListMenu'
 import type { SelectMode } from './MultipleModeBar'
@@ -21,12 +21,14 @@ export interface ListProps {
   onShowMenu: (musicInfo: LX.Music.MusicInfo, index: number, position: Position) => void
   onMuiltSelectMode: () => void
   onSelectAll: (isAll: boolean) => void
+  onTrackCountChange: (count: number) => void
 }
 export interface ListType {
   setIsMultiSelectMode: (isMultiSelectMode: boolean) => void
   setSelectMode: (mode: SelectMode) => void
   selectAll: (isAll: boolean) => void
   getSelectedList: () => LX.List.ListMusics
+  playAll: () => Promise<void>
   scrollToInfo: (info: LX.Music.MusicInfo) => void
   scrollToTop: () => void
 }
@@ -44,7 +46,7 @@ const usePlayIndex = () => {
 }
 
 
-const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, onSelectAll }, ref) => {
+const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, onSelectAll, onTrackCountChange }, ref) => {
   // const t = useI18n()
   const flatListRef = useRef<FlatList>(null)
   const [currentList, setList] = useState<LX.List.ListMusics>([])
@@ -60,6 +62,8 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
   const isShowAlbumName = useSettingValue('list.isShowAlbumName')
   const isShowInterval = useSettingValue('list.isShowInterval')
   // console.log('render music list')
+
+  useEffect(() => { onTrackCountChange(currentList.length) }, [currentList.length, onTrackCountChange])
 
   useImperativeHandle(ref, () => ({
     setIsMultiSelectMode(isMultiSelectMode) {
@@ -84,6 +88,17 @@ const List = forwardRef<ListType, ListProps>(({ onShowMenu, onMuiltSelectMode, o
     },
     getSelectedList() {
       return selectedListRef.current
+    },
+    async playAll() {
+      const id = listState.activeListId
+      if (!id) return
+      const list = await getListMusics(id)
+      if (id != listState.activeListId) return
+      if (!list.length) {
+        toast(global.i18n.t('play_all_empty'))
+        return
+      }
+      await playList(id, 0)
     },
     scrollToInfo(info) {
       void getListMusics(listState.activeListId).then((list) => {

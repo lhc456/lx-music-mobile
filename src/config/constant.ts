@@ -99,15 +99,20 @@ export const APP_PROVIDER_NAME = 'cn.toside.music.mobile.provider'
 
 
 export const NAV_MENUS = [
+  { id: 'nav_discover', icon: 'home' },
   { id: 'nav_search', icon: 'search-2' },
   { id: 'nav_songlist', icon: 'album' },
   { id: 'nav_top', icon: 'leaderboard' },
+  { id: 'nav_library', icon: 'music_time' },
   { id: 'nav_love', icon: 'love' },
+  { id: 'nav_recent', icon: 'list-order' },
+  { id: 'nav_local', icon: 'add_folder' },
+  { id: 'nav_sources', icon: 'setting' },
   // { id: 'download', icon: 'download-2' },
   { id: 'nav_setting', icon: 'setting' },
 ] as const
 
-export type NAV_ID_Type = typeof NAV_MENUS[number]['id']
+export type NAV_ID_Type = typeof NAV_MENUS[number]['id'] | 'nav_top_detail'
 
 export const LXM_FILE_EXT_RXP = ['json', 'lxmc', 'bin']
 export const USER_API_SOURCE_FILE_EXT_RXP = ['js']
@@ -148,7 +153,7 @@ export const DEFAULT_SETTING = {
   },
 
   viewPrevState: {
-    id: 'nav_search' as NAV_ID_Type,
+    id: 'nav_discover' as NAV_ID_Type,
     // query: {},
   },
 }

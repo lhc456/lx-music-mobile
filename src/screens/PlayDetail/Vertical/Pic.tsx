@@ -10,12 +10,15 @@ import { HEADER_HEIGHT } from './components/Header'
 import Image from '@/components/common/Image'
 import { useStatusbarHeight } from '@/store/common/hook'
 import commonState from '@/store/common/state'
+import { Icon } from '@/components/common/Icon'
+import { useMusicHubPalette } from '@/theme/musicHubPalette'
 
 
 export default ({ componentId }: { componentId: string }) => {
   const musicInfo = usePlayerMusicInfo()
   const { width: winWidth, height: winHeight } = useWindowSize()
   const statusBarHeight = useStatusbarHeight()
+  const palette = useMusicHubPalette()
 
   const [animated, setAnimated] = useState(!!commonState.componentIds.playDetail)
   const [pic, setPic] = useState(musicInfo.pic)
@@ -29,24 +32,32 @@ export default ({ componentId }: { componentId: string }) => {
   // console.log('render pic')
 
   const style = useMemo(() => {
-    const imgWidth = Math.min(winWidth * 0.8, (winHeight - statusBarHeight - HEADER_HEIGHT) * 0.5)
+    const imgWidth = Math.min(winWidth - 34, Math.max(120, (winHeight - statusBarHeight - HEADER_HEIGHT) * 0.56))
     return {
       width: imgWidth,
       height: imgWidth,
-      borderRadius: 2,
+      borderRadius: 20,
     }
   }, [statusBarHeight, winHeight, winWidth])
 
   return (
     <View style={styles.container}>
-      <View style={{ ...styles.content, elevation: animated ? 3 : 0 }}>
-        <Image url={pic} nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_pic} style={style} />
+      <View style={{ ...styles.content, elevation: animated && pic ? 3 : 0 }}>
+        {pic ? <Image url={pic} nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_pic} style={style} /> : (
+          <View style={[style, styles.placeholder, { backgroundColor: palette.tint }]} nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_pic}>
+            <Icon name="logo" rawSize={style.width * 0.27} color={palette.accent} />
+          </View>
+        )}
       </View>
     </View>
   )
 }
 
 const styles = createStyle({
+  placeholder: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   container: {
     flexGrow: 1,
     flexShrink: 1,
@@ -57,6 +68,6 @@ const styles = createStyle({
   content: {
     // elevation: 3,
     backgroundColor: 'rgba(0,0,0,0)',
-    borderRadius: 4,
+    borderRadius: 20,
   },
 })

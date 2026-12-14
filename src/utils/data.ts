@@ -551,7 +551,7 @@ const matchInfo = (scriptInfo: string) => {
 
   return infos as Record<keyof typeof INFO_NAMES, string>
 }
-export const addUserApi = async(script: string): Promise<LX.UserApi.UserApiInfo> => {
+export const addUserApi = async(script: string, id?: string): Promise<LX.UserApi.UserApiInfo> => {
   const result = /^\/\*[\S|\s]+?\*\//.exec(script)
   if (!result) throw new Error(global.i18n.t('user_api_add_failed_tip'))
 
@@ -559,11 +559,16 @@ export const addUserApi = async(script: string): Promise<LX.UserApi.UserApiInfo>
 
   scriptInfo.name ||= `user_api_${new Date().toLocaleString()}`
   const apiInfo: LX.UserApi.UserApiInfo = {
-    id: `user_api_${Math.random().toString().substring(2, 5)}_${Date.now()}`,
+    id: id ?? `user_api_${Math.random().toString().substring(2, 5)}_${Date.now()}`,
     ...scriptInfo,
     allowShowUpdateAlert: true,
   }
-  userApis.push(apiInfo)
+  const index = userApis.findIndex(api => api.id == apiInfo.id)
+  if (index < 0) userApis.push(apiInfo)
+  else {
+    apiInfo.allowShowUpdateAlert = userApis[index].allowShowUpdateAlert
+    userApis.splice(index, 1, apiInfo)
+  }
   await saveDataMultiple([
     [userApiPrefix, userApis],
     [`${userApiPrefix}${apiInfo.id}`, script],

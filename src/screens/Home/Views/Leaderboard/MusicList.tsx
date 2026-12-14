@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react'
 import OnlineList, { type OnlineListType, type OnlineListProps } from '@/components/OnlineList'
 import { clearListDetail, getListDetail, setListDetail, setListDetailInfo } from '@/core/leaderboard'
 import boardState from '@/store/leaderboard/state'
@@ -14,15 +14,17 @@ export interface MusicListType {
   loadList: (source: LX.OnlineSource, listId: string) => void
 }
 
-export default forwardRef<MusicListType, {}>((props, ref) => {
+export default forwardRef<MusicListType, { playAllEndAction?: ReactNode }>(({ playAllEndAction }, ref) => {
   const listRef = useRef<OnlineListType>(null)
   const isUnmountedRef = useRef(false)
+  const [trackCount, setTrackCount] = useState(0)
   useImperativeHandle(ref, () => ({
     async loadList(source, id) {
       const listDetailInfo = boardState.listDetailInfo
       listRef.current?.setList([])
       if (listDetailInfo.id == id && listDetailInfo.source == source && listDetailInfo.list.length) {
         requestAnimationFrame(() => {
+          setTrackCount(listDetailInfo.total)
           listRef.current?.setList(listDetailInfo.list)
         })
       } else {
@@ -33,6 +35,7 @@ export default forwardRef<MusicListType, {}>((props, ref) => {
           const result = setListDetail(listDetail, id, page)
           if (isUnmountedRef.current) return
           requestAnimationFrame(() => {
+            setTrackCount(result.total)
             listRef.current?.setList(result.list)
             listRef.current?.setStatus(boardState.listDetailInfo.maxPage <= page ? 'end' : 'idle')
           })
@@ -63,6 +66,7 @@ export default forwardRef<MusicListType, {}>((props, ref) => {
     getListDetail(boardState.listDetailInfo.id, page, true).then((listDetail) => {
       const result = setListDetail(listDetail, boardState.listDetailInfo.id, page)
       if (isUnmountedRef.current) return
+      setTrackCount(result.total)
       listRef.current?.setList(result.list)
       listRef.current?.setStatus(boardState.listDetailInfo.maxPage <= page ? 'end' : 'idle')
     }).catch(() => {
@@ -70,12 +74,16 @@ export default forwardRef<MusicListType, {}>((props, ref) => {
       listRef.current?.setStatus('error')
     })
   }
+  const handlePlayAll: OnlineListProps['onPlayAll'] = async(tracks) => {
+    await handlePlay(boardState.listDetailInfo.id, tracks)
+  }
   const handleLoadMore: OnlineListProps['onLoadMore'] = () => {
     listRef.current?.setStatus('loading')
     const page = boardState.listDetailInfo.list.length ? boardState.listDetailInfo.page + 1 : 1
     getListDetail(boardState.listDetailInfo.id, page).then((listDetail) => {
       const result = setListDetail(listDetail, boardState.listDetailInfo.id, page)
       if (isUnmountedRef.current) return
+      setTrackCount(result.total)
       listRef.current?.setList(result.list, true)
       listRef.current?.setStatus(boardState.listDetailInfo.maxPage <= page ? 'end' : 'idle')
     }).catch(() => {
@@ -87,6 +95,9 @@ export default forwardRef<MusicListType, {}>((props, ref) => {
   return <OnlineList
     ref={listRef}
     onPlayList={handlePlayList}
+    onPlayAll={handlePlayAll}
+    playAllTrackCount={trackCount}
+    playAllEndAction={playAllEndAction}
     onRefresh={handleRefresh}
     onLoadMore={handleLoadMore}
     checkHomePagerIdle

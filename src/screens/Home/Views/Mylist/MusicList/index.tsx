@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback, useRef, useState } from 'react'
 
 import listState from '@/store/list/state'
 import ListMenu, { type ListMenuType, type Position, type SelectInfo } from './ListMenu'
@@ -20,6 +20,7 @@ import MusicToggleModal, { type MusicToggleModalType } from './MusicToggleModal'
 export default () => {
   // const t = useI18n()
   const activeListRef = useRef<ActiveListType>(null)
+  const [trackCount, setTrackCount] = useState(0)
   const listMusicSearchRef = useRef<ListMusicSearchType>(null)
   const listRef = useRef<ListType>(null)
   const multipleModeBarRef = useRef<MultipleModeBarType>(null)
@@ -122,7 +123,8 @@ export default () => {
   return (
     <View style={styles.container}>
       <View style={{ zIndex: 2 }}>
-        <ActiveList ref={activeListRef} onShowSearchBar={handleShowSearch} onScrollToTop={hancelScrollToTop} />
+        <ActiveList ref={activeListRef} onShowSearchBar={handleShowSearch} onScrollToTop={hancelScrollToTop} trackCount={trackCount}
+          onPlayAll={async() => { await listRef.current?.playAll() }} />
         <MultipleModeBar
           ref={multipleModeBarRef}
           onSwitchMode={hancelSwitchSelectMode}
@@ -139,6 +141,7 @@ export default () => {
         <List
           ref={listRef}
           onShowMenu={showMenu}
+          onTrackCountChange={setTrackCount}
           onMuiltSelectMode={hancelMultiSelect}
           onSelectAll={isAll => multipleModeBarRef.current?.setIsSelectAll(isAll)}
         />

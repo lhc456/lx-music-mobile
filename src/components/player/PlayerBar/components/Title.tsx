@@ -9,13 +9,17 @@ import playerState from '@/store/player/state'
 import Text from '@/components/common/Text'
 import { LIST_IDS } from '@/config/constant'
 import { createStyle, formatMusicName } from '@/utils/tools'
+import { useI18n } from '@/lang'
+import { useMusicHubPalette } from '@/theme/musicHubPalette'
 
 
-export default ({ isHome }: { isHome: boolean }) => {
+export default ({ compact = false }: { compact?: boolean }) => {
   // const { t } = useTranslation()
   const musicInfo = usePlayerMusicInfo()
   const downloadFileName = useSettingValue('download.fileName')
   const theme = useTheme()
+  const palette = useMusicHubPalette()
+  const t = useI18n()
 
   const handlePress = () => {
     // console.log('')
@@ -36,11 +40,11 @@ export default ({ isHome }: { isHome: boolean }) => {
     ? musicInfo.singer
       ? formatMusicName(downloadFileName, musicInfo.name, musicInfo.singer)
       : musicInfo.name
-    : ''
+    : compact ? t('hub_player_idle') : ''
   // console.log(playMusicInfo)
   return (
     <TouchableOpacity style={styles.container} onLongPress={handleLongPress} onPress={handlePress} activeOpacity={0.7} >
-      <Text color={theme['c-font-label']} numberOfLines={1}>{title}</Text>
+      <Text color={compact ? palette.text : theme['c-font-label']} style={compact && styles.compactTitle} numberOfLines={1}>{title}</Text>
     </TouchableOpacity>
   )
 }
@@ -66,6 +70,9 @@ export default ({ isHome }: { isHome: boolean }) => {
 // }
 
 const styles = createStyle({
+  compactTitle: {
+    fontWeight: '700',
+  },
   container: {
     width: '100%',
     paddingHorizontal: 2,

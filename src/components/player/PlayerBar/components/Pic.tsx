@@ -17,9 +17,12 @@ const styles = StyleSheet.create({
     height: PIC_HEIGHT,
     borderRadius: 2,
   },
+  compact: {
+    borderRadius: 11,
+  },
 })
 
-export default ({ isHome }: { isHome: boolean }) => {
+export default ({ isHome, compact = false }: { isHome: boolean, compact?: boolean }) => {
   const musicInfo = usePlayerMusicInfo()
   const handlePress = () => {
     // console.log('')
@@ -46,7 +49,8 @@ export default ({ isHome }: { isHome: boolean }) => {
 
   return (
     <TouchableOpacity onLongPress={handleLongPress} onPress={handlePress} activeOpacity={0.7} >
-      <Image url={musicInfo.pic} nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_pic} style={styles.image} onError={handleError} />
+      <Image url={musicInfo.pic} nativeID={NAV_SHEAR_NATIVE_IDS.playDetail_pic}
+        style={compact ? [styles.image, styles.compact] : styles.image} onError={handleError} />
     </TouchableOpacity>
   )
 }

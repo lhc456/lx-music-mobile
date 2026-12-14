@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ScrollView, TouchableOpacity } from 'react-native'
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 
 import { createStyle } from '@/utils/tools'
 import { type SearchType } from '@/store/search/state'
@@ -8,15 +8,17 @@ import Text from '@/components/common/Text'
 import { useTheme } from '@/store/theme/hook'
 import { getSearchSetting } from '@/utils/data'
 import { BorderWidths } from '@/theme'
+import { useMusicHubPalette } from '@/theme/musicHubPalette'
 
 const SEARCH_TYPE_LIST = [
   'music',
   'songlist',
 ] as const
 
-export default () => {
+export default ({ wide = false }: { wide?: boolean }) => {
   const t = useI18n()
   const theme = useTheme()
+  const palette = useMusicHubPalette()
   const [type, setType] = useState<SearchType>('music')
 
   useEffect(() => {
@@ -34,6 +36,19 @@ export default () => {
     global.app_event.searchTypeChanged(type)
   }
 
+  if (wide) {
+    return (
+    <View style={wideStyles.tabs} accessibilityRole="tablist">
+      {list.map(tab => (
+        <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: tab.id == type }}
+          style={[wideStyles.tab, { borderBottomColor: tab.id == type ? palette.primary : 'transparent' }]}
+          onPress={() => { handleTypeChange(tab.id) }}>
+          <Text size={15} color={tab.id == type ? palette.accent : palette.muted}>{tab.label}</Text>
+        </TouchableOpacity>
+      ))}
+    </View>
+    )
+  }
   return (
     <ScrollView style={styles.container} keyboardShouldPersistTaps={'always'} horizontal={true}>
       {
@@ -46,6 +61,11 @@ export default () => {
     </ScrollView>
   )
 }
+
+const wideStyles = StyleSheet.create({
+  tabs: { flex: 1, flexDirection: 'row', gap: 17, alignItems: 'center' },
+  tab: { minHeight: 43, paddingHorizontal: 9, justifyContent: 'center', borderBottomWidth: 2 },
+})
 
 const styles = createStyle({
   container: {

@@ -10,29 +10,35 @@ import { createStyle } from '@/utils/tools'
 // import { useSettingValue } from '@/store/setting/hook'
 import { useTheme } from '@/store/theme/hook'
 import { useSettingValue } from '@/store/setting/hook'
+import { useMusicHubPalette } from '@/theme/musicHubPalette'
 
 
-export default memo(({ isHome = false }: { isHome?: boolean }) => {
+export default memo(({ isHome = false, compact = false }: { isHome?: boolean, compact?: boolean }) => {
   // const { onLayout, ...layout } = useLayout()
   const { keyboardShown } = useKeyboard()
   const theme = useTheme()
+  const palette = useMusicHubPalette()
   const autoHidePlayBar = useSettingValue('common.autoHidePlayBar')
 
   const playerComponent = useMemo(() => (
-    <View style={{ ...styles.container, backgroundColor: theme['c-content-background'] }}>
-      <Pic isHome={isHome} />
+    <View style={[
+      styles.container,
+      { backgroundColor: theme['c-content-background'] },
+      compact && [styles.compact, { backgroundColor: palette.surface, borderColor: palette.border }],
+    ]}>
+      <Pic isHome={isHome} compact={compact} />
       <View style={styles.center}>
-        <Title isHome={isHome} />
+        <Title compact={compact} />
         {/* <View style={{ ...styles.row, justifyContent: 'space-between' }}>
           <PlayTime />
         </View> */}
         <PlayInfo isHome={isHome} />
       </View>
       <View style={styles.right}>
-        <ControlBtn />
+        <ControlBtn compact={compact} />
       </View>
     </View>
-  ), [theme, isHome])
+  ), [theme, palette, isHome, compact])
 
   // console.log('render pb')
 
@@ -57,6 +63,15 @@ const styles = createStyle({
     flexDirection: 'row',
     alignItems: 'center',
     elevation: 10,
+  },
+  compact: {
+    width: undefined,
+    marginHorizontal: 12,
+    paddingLeft: 7,
+    paddingVertical: 5,
+    borderWidth: 1,
+    borderRadius: 17,
+    elevation: 0,
   },
   left: {
     // borderRadius: 3,

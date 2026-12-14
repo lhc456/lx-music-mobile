@@ -85,7 +85,7 @@ export const setNavActiveId = (id: Parameters<typeof commonActions.setNavActiveI
   commonActions.setNavActiveId(id)
   if (id != 'nav_setting') {
     commonActions.setLastNavActiveId(id)
-    saveViewPrevState({ id })
+    if (id == 'nav_discover' || id == 'nav_library') saveViewPrevState({ id })
   }
 }
 

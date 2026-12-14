@@ -4,6 +4,11 @@ import SongList from '../Views/SongList'
 import Mylist from '../Views/Mylist'
 import Leaderboard from '../Views/Leaderboard'
 import Setting from '../Views/Setting'
+import Discover from '../Views/MusicHub/Discover'
+import Library from '../Views/MusicHub/Library'
+import Recent from '../Views/MusicHub/Recent'
+import Local from '../Views/MusicHub/Local'
+import Sources from '../Views/MusicHub/Sources'
 import commonState, { type InitState as CommonState } from '@/store/common/state'
 
 
@@ -24,9 +29,15 @@ const Main = () => {
 
   const component = useMemo(() => {
     switch (id) {
+      case 'nav_discover': return <Discover />
       case 'nav_songlist': return <SongList />
-      case 'nav_top': return <Leaderboard />
+      case 'nav_top':
+      case 'nav_top_detail': return <Leaderboard />
       case 'nav_love': return <Mylist />
+      case 'nav_library': return <Library />
+      case 'nav_recent': return <Recent />
+      case 'nav_local': return <Local />
+      case 'nav_sources': return <Sources />
       case 'nav_setting': return <Setting />
       case 'nav_search':
       default: return <Search />

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, forwardRef, useImperativeHandle } from 'react'
+import { useMemo, useRef, useState, forwardRef, useImperativeHandle, type ReactNode } from 'react'
 import { FlatList, type FlatListProps, RefreshControl, View } from 'react-native'
 
 // import { useMusicList } from '@/store/list/hook'
@@ -13,6 +13,7 @@ import { useI18n } from '@/lang'
 import Text from '@/components/common/Text'
 import { handlePlay } from './listAction'
 import { useSettingValue } from '@/store/setting/hook'
+import PlayAllBar from '@/components/player/PlayAllBar'
 
 type FlatListType = FlatListProps<LX.Music.MusicInfoOnline>
 
@@ -27,6 +28,9 @@ export interface ListProps {
   onRefresh: () => void
   onLoadMore: () => void
   onPlayList?: (index: number) => void
+  onPlayAll?: (tracks: LX.Music.MusicInfoOnline[]) => Promise<void>
+  playAllTrackCount?: number
+  playAllEndAction?: ReactNode
   progressViewOffset?: number
   ListHeaderComponent?: FlatListType['ListEmptyComponent']
   checkHomePagerIdle: boolean
@@ -51,6 +55,9 @@ const List = forwardRef<ListType, ListProps>(({
   onRefresh,
   onLoadMore,
   onPlayList,
+  onPlayAll,
+  playAllTrackCount,
+  playAllEndAction,
   progressViewOffset,
   ListHeaderComponent,
   checkHomePagerIdle,
@@ -230,29 +237,35 @@ const List = forwardRef<ListType, ListProps>(({
   }, [onLoadMore, status, visibleMultiSelect])
 
   return (
-    <FlatList
-      ref={flatListRef}
-      style={styles.list}
-      data={currentList}
-      numColumns={rowInfo.current.rowNum}
-      horizontal={false}
-      maxToRenderPerBatch={4}
-      // updateCellsBatchingPeriod={80}
-      windowSize={8}
-      removeClippedSubviews={true}
-      initialNumToRender={12}
-      renderItem={renderItem}
-      keyExtractor={getkey}
-      getItemLayout={getItemLayout}
-      // onRefresh={onRefresh}
-      // refreshing={refreshing}
-      onEndReachedThreshold={0.5}
-      onEndReached={handleLoadMore}
-      progressViewOffset={progressViewOffset}
-      ListHeaderComponent={ListHeaderComponent}
-      refreshControl={refreshControl}
-      ListFooterComponent={footerComponent}
-    />
+    <View style={styles.container}>
+      {onPlayAll && !visibleMultiSelect && (
+        <PlayAllBar count={currentList.length && Math.max(currentList.length, playAllTrackCount ?? 0)}
+          onPress={async() => onPlayAll(currentList)}>{playAllEndAction}</PlayAllBar>
+      )}
+      <FlatList
+        ref={flatListRef}
+        style={styles.list}
+        data={currentList}
+        numColumns={rowInfo.current.rowNum}
+        horizontal={false}
+        maxToRenderPerBatch={4}
+        // updateCellsBatchingPeriod={80}
+        windowSize={8}
+        removeClippedSubviews={true}
+        initialNumToRender={12}
+        renderItem={renderItem}
+        keyExtractor={getkey}
+        getItemLayout={getItemLayout}
+        // onRefresh={onRefresh}
+        // refreshing={refreshing}
+        onEndReachedThreshold={0.5}
+        onEndReached={handleLoadMore}
+        progressViewOffset={progressViewOffset}
+        ListHeaderComponent={ListHeaderComponent}
+        refreshControl={refreshControl}
+        ListFooterComponent={footerComponent}
+      />
+    </View>
   )
 })
 

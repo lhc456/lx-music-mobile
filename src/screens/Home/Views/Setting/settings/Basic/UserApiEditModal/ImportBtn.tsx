@@ -6,7 +6,9 @@ import { useI18n } from '@/lang'
 import ScriptImportExport, { type ScriptImportExportType } from './ScriptImportExport'
 import ScriptImportOnline, { type ScriptImportOnlineType } from './ScriptImportOnline'
 import { state } from '@/store/userApi'
-import { tipDialog } from '@/utils/tools'
+import { tipDialog, toast } from '@/utils/tools'
+import { Platform } from 'react-native'
+import { activateBundledUserApi } from '@/core/bundledUserApi'
 
 import { useTheme } from '@/store/theme/hook'
 
@@ -25,12 +27,19 @@ export default ({ btnStyle }: BtnProps) => {
     return [
       { action: 'local', label: t('user_api_btn_import_local') },
       { action: 'online', label: t('user_api_btn_import_online') },
+      ...(Platform.OS == 'android' ? [{ action: 'bundled', label: t('hub_bundled_enable') }] as const : []),
     ] as const
   }, [t])
 
   type DorpDownMenuProps = _DorpDownMenuProps<typeof importTypes>
 
   const handleAction: DorpDownMenuProps['onPress'] = ({ action }) => {
+    if (action == 'bundled') {
+      void activateBundledUserApi().catch((error: unknown) => {
+        toast(t('user_api_import_failed_tip', { message: error instanceof Error ? error.message : String(error) }))
+      })
+      return
+    }
     if (state.list.length > 20) {
       void tipDialog({
         message: t('user_api_max_tip'),

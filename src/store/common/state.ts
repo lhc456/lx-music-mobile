@@ -6,6 +6,7 @@ export interface InitState {
   statusbarHeight: number
   componentIds: Partial<Record<COMPONENT_IDS, string>>
   navActiveId: NAV_ID_Type
+  previousNavActiveId: NAV_ID_Type
   lastNavActiveId: NAV_ID_Type
   sourceNames: Record<LX.OnlineSource | 'all', string>
   bgPic: string | null
@@ -17,8 +18,9 @@ const state: InitState = {
   fontSize: global.lx.fontSize,
   statusbarHeight: 0,
   componentIds: {},
-  navActiveId: 'nav_search',
-  lastNavActiveId: 'nav_search',
+  navActiveId: 'nav_discover',
+  previousNavActiveId: 'nav_discover',
+  lastNavActiveId: 'nav_discover',
   sourceNames: initData as InitState['sourceNames'],
   bgPic: null,
 }

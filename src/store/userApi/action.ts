@@ -16,7 +16,9 @@ export const setUserApiList = (list: LX.UserApi.UserApiInfo[]) => {
 }
 
 export const addUserApi = (info: LX.UserApi.UserApiInfo) => {
-  state.list.push(info)
+  const index = state.list.findIndex(api => api.id == info.id)
+  if (index < 0) state.list.push(info)
+  else state.list.splice(index, 1, info)
 
   event.list_changed([...state.list])
 }

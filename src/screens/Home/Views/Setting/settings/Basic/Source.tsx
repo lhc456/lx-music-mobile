@@ -1,10 +1,10 @@
-import { memo, useCallback, useMemo, useRef } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 
 import SubTitle from '../../components/SubTitle'
 import CheckBox from '@/components/common/CheckBox'
-import { createStyle } from '@/utils/tools'
+import { createStyle, toast } from '@/utils/tools'
 import { setApiSource } from '@/core/apiSource'
 import { useI18n } from '@/lang'
 import apiSourceInfo from '@/utils/musicSdk/api-source-info'
@@ -14,6 +14,7 @@ import Button from '../../components/Button'
 import UserApiEditModal, { type UserApiEditModalType } from './UserApiEditModal'
 import Text from '@/components/common/Text'
 import { useTheme } from '@/store/theme/hook'
+import { activateBundledUserApi, BUNDLED_USER_API_ID } from '@/core/bundledUserApi'
 // import { importUserApi, removeUserApi } from '@/core/userApi'
 
 const apiSourceList = apiSourceInfo.map(api => ({
@@ -64,6 +65,7 @@ export default memo(() => {
     setApiSource(id)
   }, [])
   const userApiListRaw = useUserApiList()
+  const [activating, setActivating] = useState(false)
   const apiStatus = useStatus()
   const apiSourceSetting = useSettingValue('common.apiSource')
   const userApiList = useMemo(() => {
@@ -94,9 +96,26 @@ export default memo(() => {
   const handleShow = () => {
     modalRef.current?.show()
   }
+  const activateBundled = async() => {
+    setActivating(true)
+    try {
+      await activateBundledUserApi()
+    } catch (error) {
+      toast(t('user_api_import_failed_tip', { message: error instanceof Error ? error.message : String(error) }))
+    } finally {
+      setActivating(false)
+    }
+  }
+  const bundledActive = apiSourceSetting == BUNDLED_USER_API_ID && apiStatus.status
+  const bundledLoading = activating || (apiSourceSetting == BUNDLED_USER_API_ID && apiStatus.message == 'initing')
 
   return (
     <SubTitle title={t('setting_basic_source')}>
+      {Platform.OS == 'android' && <View style={styles.btn}>
+        <Button onPress={() => { if (!bundledLoading && !bundledActive) void activateBundled() }}>
+          {t(bundledLoading ? 'user_api_btn_import_online_input_loading' : bundledActive ? 'hub_bundled_enabled' : 'hub_bundled_enable')}
+        </Button>
+      </View>}
       <View style={styles.list}>
         {
           list.map(({ id, name }) => <Item name={name} id={id} key={id} change={setApiSourceId} />)

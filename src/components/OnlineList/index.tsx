@@ -13,6 +13,9 @@ export interface OnlineListProps {
   onRefresh: ListProps['onRefresh']
   onLoadMore: ListProps['onLoadMore']
   onPlayList?: ListProps['onPlayList']
+  onPlayAll?: ListProps['onPlayAll']
+  playAllTrackCount?: ListProps['playAllTrackCount']
+  playAllEndAction?: ListProps['playAllEndAction']
   progressViewOffset?: ListProps['progressViewOffset']
   ListHeaderComponent?: ListProps['ListHeaderComponent']
   checkHomePagerIdle?: boolean
@@ -27,6 +30,9 @@ export default forwardRef<OnlineListType, OnlineListProps>(({
   onRefresh,
   onLoadMore,
   onPlayList,
+  onPlayAll,
+  playAllTrackCount,
+  playAllEndAction,
   progressViewOffset,
   ListHeaderComponent,
   checkHomePagerIdle = false,
@@ -89,6 +95,9 @@ export default forwardRef<OnlineListType, OnlineListProps>(({
           onRefresh={onRefresh}
           onLoadMore={onLoadMore}
           onPlayList={onPlayList}
+          onPlayAll={onPlayAll}
+          playAllTrackCount={playAllTrackCount}
+          playAllEndAction={playAllEndAction}
           progressViewOffset={progressViewOffset}
           ListHeaderComponent={ListHeaderComponent}
           checkHomePagerIdle={checkHomePagerIdle}

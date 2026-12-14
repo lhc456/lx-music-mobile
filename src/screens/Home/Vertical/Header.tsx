@@ -1,158 +1,72 @@
-import { View, TouchableOpacity } from 'react-native'
-// import Button from '@/components/common/Button'
-// import { navigations } from '@/navigation'
-// import { BorderWidths } from '@/theme'
-import { useTheme } from '@/store/theme/hook'
-import { useNavActiveId, useStatusbarHeight } from '@/store/common/hook'
-import { useI18n } from '@/lang'
-import { createStyle } from '@/utils/tools'
+import { useCallback } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { Icon } from '@/components/common/Icon'
-import Text from '@/components/common/Text'
 import StatusBar from '@/components/common/StatusBar'
+import Text from '@/components/common/Text'
+import { type NAV_ID_Type } from '@/config/constant'
+import { setNavActiveId } from '@/core/common'
+import { useI18n } from '@/lang'
+import { useNavActiveId, useStatusbarHeight } from '@/store/common/hook'
+import commonState from '@/store/common/state'
 import { useSettingValue } from '@/store/setting/hook'
-import { scaleSizeH } from '@/utils/pixelRatio'
-import { HEADER_HEIGHT } from '@/config/constant'
-import { type InitState as CommonState } from '@/store/common/state'
-import SearchTypeSelector from '@/screens/Home/Views/Search/SearchTypeSelector'
+import { useBackHandler } from '@/utils/hooks/useBackHandler'
+import { useMusicHubPalette } from '@/theme/musicHubPalette'
 
-const headerComponents: Partial<Record<CommonState['navActiveId'], React.ReactNode>> = {
-  nav_search: <SearchTypeSelector />,
-}
+const isHome = (id: NAV_ID_Type) => id == 'nav_discover' || id == 'nav_library'
 
-
-// const LeftTitle = () => {
-//   const id = useNavActiveId()
-//   const t = useI18n()
-
-//   return <Text style={styles.leftTitle} size={18}>{t(id)}</Text>
-// }
-const LeftHeader = () => {
-  const theme = useTheme()
-  const id = useNavActiveId()
-  const t = useI18n()
-  const statusBarHeight = useStatusbarHeight()
-
-  const openMenu = () => {
-    global.app_event.changeMenuVisible(true)
-  }
-
-  return (
-    <View style={{
-      ...styles.container,
-      height: scaleSizeH(HEADER_HEIGHT) + statusBarHeight,
-      paddingTop: statusBarHeight,
-    }}>
-      <View style={styles.left}>
-        <TouchableOpacity style={styles.btn} onPress={openMenu}>
-          <Icon color={theme['c-font']} name="menu" size={18} />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.titleBtn} onPress={openMenu}>
-          <Text style={styles.leftTitle} size={18}>{t(id)}</Text>
-        </TouchableOpacity>
-      </View>
-      {headerComponents[id] ?? null}
-
-      {/* <TouchableOpacity style={styles.btn} onPress={openSetting}>
-        <Icon style={{ ...styles.btnText, color: theme['c-font'] }} name="setting" size={styles.btnText.fontSize} />
-      </TouchableOpacity> */}
-    </View>
-  )
-}
-
-
-// const RightTitle = () => {
-//   const id = useNavActiveId()
-//   const t = useI18n()
-
-//   return <Text style={styles.rightTitle} size={18}>{t(id)}</Text>
-// }
-const RightHeader = () => {
-  const theme = useTheme()
+export default function Header() {
+  const palette = useMusicHubPalette()
   const t = useI18n()
   const id = useNavActiveId()
   const statusBarHeight = useStatusbarHeight()
+  const drawerPosition = useSettingValue('common.drawerLayoutPosition')
+  const root = isHome(id)
 
-  const openMenu = () => {
-    global.app_event.changeMenuVisible(true)
+  useBackHandler(useCallback(() => {
+    const active = commonState.navActiveId
+    if (Object.keys(commonState.componentIds).length != 1 || isHome(active) || active == 'nav_setting') return false
+    setNavActiveId(active == 'nav_top_detail' ? 'nav_top' : 'nav_discover')
+    return true
+  }, []))
+
+  const openMenu = () => { global.app_event.changeMenuVisible(true) }
+  const back = () => {
+    const parent = id == 'nav_setting' ? commonState.lastNavActiveId : id == 'nav_top_detail' ? 'nav_top' : 'nav_discover'
+    setNavActiveId(parent)
   }
-  return (
-    <View style={{
-      ...styles.container,
-      height: scaleSizeH(HEADER_HEIGHT) + statusBarHeight,
-      paddingTop: statusBarHeight,
-    }}>
-      <View style={styles.left}>
-        <TouchableOpacity style={styles.titleBtn} onPress={openMenu}>
-          <Text style={styles.rightTitle} size={18}>{t(id)}</Text>
-        </TouchableOpacity>
-      </View>
-      {headerComponents[id] ?? null}
-      <TouchableOpacity style={styles.btn} onPress={openMenu}>
-        <Icon color={theme['c-font']} name="menu" size={18} />
-      </TouchableOpacity>
-      {/* <TouchableOpacity style={styles.btn} onPress={openSetting}>
-        <Icon style={{ ...styles.btnText, color: theme['c-font'] }} name="setting" size={styles.btnText.fontSize} />
-      </TouchableOpacity> */}
-    </View>
+  const menu = (
+    <Pressable accessibilityRole="button" accessibilityLabel={t('hub_menu')} style={styles.control} onPress={openMenu}>
+      <Icon name="menu" size={21} color={palette.text} />
+    </Pressable>
   )
-}
-
-const Header = () => {
-  const drawerLayoutPosition = useSettingValue('common.drawerLayoutPosition')
 
   return (
-    <>
+    <View style={{ paddingTop: statusBarHeight, backgroundColor: palette.surface }}>
       <StatusBar />
-      {
-        drawerLayoutPosition == 'left'
-          ? <LeftHeader />
-          : <RightHeader />
-      }
-
-    </>
+      {id != 'nav_search' && (
+        <View style={[styles.bar, { borderBottomColor: palette.border }]}>
+          {root ? drawerPosition == 'left' && menu : (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('hub_back')} style={styles.control} onPress={back}>
+              <Icon name="chevron-left" size={17} color={palette.text} />
+            </Pressable>
+          )}
+          {root ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={t('hub_search_placeholder')}
+              style={[styles.search, { backgroundColor: palette.field }]} onPress={() => { setNavActiveId('nav_search') }}>
+              <Icon name="search-2" size={17} color={palette.muted} />
+              <Text size={16} color={palette.muted} numberOfLines={1}>{t('hub_search_music')}</Text>
+            </Pressable>
+          ) : <Text accessibilityRole="header" color={palette.text} size={18} style={styles.title}>{t(id)}</Text>}
+          {root && drawerPosition == 'right' && menu}
+        </View>
+      )}
+    </View>
   )
 }
 
-
-const styles = createStyle({
-  container: {
-    // width: '100%',
-    paddingRight: 5,
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    // backgroundColor: 'rgba(0,0,0,0.1)',
-    zIndex: 10,
-  },
-  left: {
-    flex: 1,
-    flexDirection: 'row',
-    paddingLeft: 5,
-    alignItems: 'center',
-    height: '100%',
-  },
-  btn: {
-    // flex: 1,
-    width: HEADER_HEIGHT,
-    // backgroundColor: 'rgba(0,0,0,0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100%',
-  },
-  titleBtn: {
-    flex: 1,
-    // backgroundColor: 'rgba(0,0,0,0.1)',
-    height: '100%',
-    justifyContent: 'center',
-  },
-  leftTitle: {
-    paddingLeft: 14,
-    paddingRight: 16,
-  },
-  rightTitle: {
-    paddingLeft: 16,
-    paddingRight: 16,
-  },
+const styles = StyleSheet.create({
+  bar: { height: 59, paddingLeft: 5, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 5, borderBottomWidth: StyleSheet.hairlineWidth },
+  control: { width: 43, height: 47, alignItems: 'center', justifyContent: 'center' },
+  search: { flex: 1, height: 41, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 21, paddingHorizontal: 13 },
+  title: { flex: 1, fontWeight: '700' },
 })
-
-export default Header
