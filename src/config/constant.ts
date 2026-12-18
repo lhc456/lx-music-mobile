@@ -40,7 +40,6 @@ export enum NAV_SHEAR_NATIVE_IDS {
 export const storageDataPrefix = {
   setting: '@setting_v1',
   userList: '@user_list',
-  viewPrevState: '@view_prev_state',
 
   list: '@list__',
   listScrollPosition: '@list_scroll_position',
@@ -72,7 +71,6 @@ export const storageDataPrefix = {
 
   theme: '@theme',
 
-  cheatTip: '@cheat_tip',
   remoteLyricTip: '@remote_lyric_tip',
 
   dislikeList: '@dislike_list',
@@ -150,10 +148,5 @@ export const DEFAULT_SETTING = {
     temp_source: 'kw' as LX.OnlineSource,
     source: 'all' as LX.OnlineSource | 'all',
     type: 'music' as 'music' | 'songlist',
-  },
-
-  viewPrevState: {
-    id: 'nav_discover' as NAV_ID_Type,
-    // query: {},
   },
 }

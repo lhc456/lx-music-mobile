@@ -115,6 +115,14 @@ esac
 CLASSPATH=$APP_HOME/gradle/wrapper/gradle-wrapper.jar
 
 
+# On macOS /usr/bin/java may be only a stub. Prefer an explicit or installed JDK.
+if "$darwin" && [ -z "$JAVA_HOME" ] && ! /usr/libexec/java_home -F >/dev/null 2>&1; then
+    studio_jdk="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+    if [ -x "$studio_jdk/bin/java" ]; then
+        export JAVA_HOME="$studio_jdk"
+    fi
+fi
+
 # Determine the Java command to use to start the JVM.
 if [ -n "$JAVA_HOME" ] ; then
     if [ -x "$JAVA_HOME/jre/sh/java" ] ; then

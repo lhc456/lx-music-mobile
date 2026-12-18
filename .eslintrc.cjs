@@ -77,6 +77,7 @@ module.exports = {
   },
   ignorePatterns: [
     'node_modules',
+    'android/app/build/',
     'build/android/LX-Music-Aggregate-17.js',
     'android/app/src/main/assets/sources/pdone-aggregate.js',
     '*.min.js',

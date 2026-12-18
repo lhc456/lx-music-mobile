@@ -8,6 +8,9 @@ export interface RecentTrack {
   music: LX.Music.MusicInfo
   artwork: string | null
   playedAt: number
+  plays?: number
+  completed?: number
+  skipped?: number
 }
 
 const HISTORY_KEY = '@recent_playback_v1'
@@ -23,7 +26,7 @@ const subscribe = (listener: () => void) => {
   return () => { listeners.delete(listener) }
 }
 
-const getHistory = () => history
+export const getHistory = () => history
 
 export const useRecentTracks = () => useSyncExternalStore(subscribe, getHistory)
 
@@ -84,10 +87,24 @@ export const recordRecentPlayback = (trackId: string, item: LX.Player.PlayMusic,
   updateHistory(async() => {
     const key = await getTrackKey(music)
     const existing = history.find(track => track.key == key)
+    const plays = existing ? (existing.plays ?? 1) + 1 : 1
     return [
-      { key, music, artwork: artwork ?? existing?.artwork ?? null, playedAt },
+      { ...existing, key, music, artwork: artwork ?? existing?.artwork ?? null, playedAt, plays },
       ...history.filter(track => track.key != key).slice(0, HISTORY_LIMIT - 1),
     ]
+  })
+}
+
+// Serialize feedback behind the playing event (local track keys may still be resolving).
+let ratedTrackId: string | null = null
+export const recordPlaybackOutcome = (item: LX.Player.PlayMusic | null, outcome: 'completed' | 'skipped') => {
+  if (!item || !lastTrackId?.startsWith(`${item.id}__//`) || ratedTrackId == lastTrackId) return
+  ratedTrackId = lastTrackId
+  const music = 'progress' in item ? item.metadata.musicInfo : item
+  updateHistory(() => {
+    const entry = history[0]
+    if (entry?.music.id != music.id) return null
+    return [{ ...entry, [outcome]: (entry[outcome] ?? 0) + 1 }, ...history.slice(1)]
   })
 }
 

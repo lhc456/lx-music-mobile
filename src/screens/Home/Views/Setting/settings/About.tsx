@@ -104,10 +104,10 @@ export default memo(() => {
         <Text style={styles.text}>若在升级新版本时提示「<Text style={styles.boldText}>签名不一致</Text>」，则表明你手机上的旧版本或者将要安装的新版本中<Text style={styles.boldText}>有一方</Text>是「<Text style={styles.boldText}>第三方修改版</Text>」。</Text>
       </View>
       <View style={styles.part}>
-        <Text style={styles.text}>你已签署本软件的</Text>
+        <Text style={styles.text}>查看本软件的</Text>
         <TouchableOpacity onPress={openPactModal}><Text style={styles.text} color={theme['c-primary-font']}>许可协议</Text></TouchableOpacity>
-        <Text style={styles.text}>，协议的在线版本在</Text>
-        <TouchableOpacity onPress={openPartPage}><Text style={textLinkStyle}>这里</Text></TouchableOpacity>
+        <Text style={styles.text}>或</Text>
+        <TouchableOpacity onPress={openPartPage}><Text style={textLinkStyle}>在线版本</Text></TouchableOpacity>
         <Text style={styles.text}>。</Text>
       </View>
       <View style={styles.part}>

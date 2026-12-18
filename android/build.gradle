@@ -25,4 +25,19 @@ buildscript {
     }
 }
 
+// Use the root Android plugin for React Native libraries as well as the app.
+subprojects {
+    buildscript.configurations.classpath.exclude group: 'com.android.tools.build', module: 'gradle'
+
+    // React Native adds the nightly repository before Maven Central, even for stable builds.
+    repositories.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url.host == 'oss.sonatype.org' && repo.url.path.contains('/snapshots')) {
+            repo.mavenContent { snapshotsOnly() }
+        } else if (repo.url.host == 'repo.maven.apache.org') {
+            // AndroidX artifacts are published in Google's Maven repository.
+            repo.content { excludeGroupByRegex 'androidx[.].*' }
+        }
+    }
+}
+
 apply plugin: "com.facebook.react.rootproject"

@@ -6,15 +6,16 @@ import { useRecentTracks } from '@/core/player/recentHistory'
 import { useI18n } from '@/lang'
 import { useMusicHubPalette } from '@/theme/musicHubPalette'
 import Library from './Library'
+import Picks from './Picks'
 
 const shortcuts = [
   { id: 'nav_local', icon: 'add_folder', label: 'nav_local' },
   { id: 'nav_sources', icon: 'setting', label: 'nav_sources' },
   { id: 'nav_top', icon: 'leaderboard', label: 'nav_top' },
-  { id: 'nav_songlist', icon: 'album', label: 'hub_recommended_playlists' },
+  { id: 'nav_songlist', icon: 'album', label: 'hub_browse_playlists' },
 ] as const
 
-export default function Discover() {
+export default function Discover({ showPicks = true }: { showPicks?: boolean }) {
   const t = useI18n()
   const palette = useMusicHubPalette()
   const recent = useRecentTracks()
@@ -22,6 +23,7 @@ export default function Discover() {
 
   return <Library header={(
     <View style={styles.shortcuts}>
+      {showPicks && <Picks />}
       <Pressable accessibilityRole="button" onPress={() => { setNavActiveId('nav_recent') }}
         android_ripple={{ color: palette.tint }} style={[styles.card, styles.recent, surface]}>
         <View style={[styles.icon, { backgroundColor: palette.tint }]}>

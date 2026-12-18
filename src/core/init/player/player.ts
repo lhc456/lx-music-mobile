@@ -1,4 +1,5 @@
 import { addPlayedList, clearPlayedList } from '@/core/player/playedList'
+import { recordPlaybackOutcome } from '@/core/player/recentHistory'
 import { pause, playNext } from '@/core/player/player'
 import { setStatusText, setIsPlay } from '@/core/player/playStatus'
 // import { resetPlayerMusicInfo } from '@/core/player/playInfo'
@@ -18,6 +19,7 @@ export default async(setting: LX.AppSetting) => {
   }
 
   const handleEnded = () => {
+    recordPlaybackOutcome(playerState.playMusicInfo.musicInfo, 'completed')
     // setTimeout(() => {
     if (global.lx.isPlayedStop) {
       setStatusText(global.i18n.t('player__end'))

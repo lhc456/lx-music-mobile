@@ -79,7 +79,7 @@ export default {
     }, this.cookie)
     const { statusCode, body } = await requestObj_listDetail.promise
     if (statusCode !== 200 || body.code !== this.successCode) return this.getListDetail(id, page, ++tryNum)
-    let limit = 1000
+    const limit = Math.min(this.limit_song, 1000)
     let rangeStart = (page - 1) * limit
     // console.log(body)
     let list

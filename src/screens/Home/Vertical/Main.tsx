@@ -21,7 +21,7 @@ const pages: Record<NAV_ID_Type, ReactElement> = {
   nav_songlist: <SongList />,
   nav_top: <Charts />,
   nav_top_detail: <ChartTracks />,
-  nav_library: <Discover />,
+  nav_library: <Discover showPicks={false} />,
   nav_love: <Mylist />,
   nav_recent: <Recent />,
   nav_local: <Local />,
