@@ -12,25 +12,53 @@
   <!-- <a href="https://github.com/lyswhut/lx-music-mobile/blob/master/LICENSE"><img src="https://img.shields.io/github/license/lyswhut/lx-music-mobile" alt="License"></a> -->
 </p>
 
-<p align="center">基于 LX Music v1.9.4 的 Android 界面改版</p>
+<p align="center">基于 LX Music v1.9.4 的 Android 改版，支持每日推荐和个性化歌单</p>
 
 ## 本分支功能
 
-- 竖屏首页提供搜索、最近播放、本地音乐、音源管理、排行榜和推荐歌单入口。界面布局参考 [MusicFree](https://github.com/maotoumao/MusicFree)。
+- 默认启动后直接进入发现页（侧栏中的「首页」），不再恢复上次打开的「我的」页。首次启动不再弹出防骗提示或许可协议，仍可在「设置 → 关于 LX Music」查看[许可协议](#项目协议)。
+- 发现页提供每日推荐、推荐歌单、搜索、最近播放、本地音乐、音源管理、排行榜和浏览歌单入口。界面布局参考 [MusicFree](https://github.com/maotoumao/MusicFree)。
 - 底部迷你播放器支持播放、暂停和查看队列。全屏播放器可切换封面与歌词。
 - 歌单、榜单详情、本地音乐和最近播放的曲目列表上方显示「全部播放」及曲目数。搜索结果可点按单首歌曲播放。
 - 最近播放记录保存在当前设备，最多保留 100 首，可重播或清空。
 - 首页、列表、播放按钮和播放器沿用洛雪的主题设置，支持切换原有主题并显示主题壁纸。
 
+### 发现页推荐
+
+| 功能 | 用法 |
+| --- | --- |
+| 每日推荐 | 点卡片查看当天最多 30 首歌曲，可点播单曲或全部播放。点列表右上角的「刷新推荐」可按最新偏好重新计算。 |
+| 推荐歌单 | 每次推荐最多 12 个歌单，每组最多 3 个。点封面查看详情，有多组时可点「换一批」切换。 |
+
+首次使用时，推荐从网易云音乐和酷我的热门歌单开始。随着收藏和播放记录增加，应用会优先推荐常听歌手的作品，以及与「我的收藏」有共同曲目的歌单。完整播放会提高对应歌手的权重，播放不到 10 秒就手动切到下一首会降低权重。
+
+每日推荐会合并不同平台的同名同歌手曲目，过滤已收藏、标记为不喜欢和最近 7 天听过的歌曲。推荐歌单会跳过已保存的同源歌单。
+
+推荐排序在设备上完成。应用会用最多两位偏好歌手的名字在网易云音乐搜索歌单，推荐请求不会上传完整收藏或播放记录。推荐结果按设备本地日期缓存，跨天自动更新。网络异常时会优先展示已有缓存，恢复联网后点「重试」。
+
 ### 安装 Android 测试包
 
-本地生成的通用安装包为 `build/android/LX-Music-v1.9.4-PlayAll-Themes-Universal.apk`，可覆盖使用同一签名的上一版测试包。洛雪官方版使用不同的签名，换装前请先备份歌单，再卸载官方版。
+本次自用测试包为 `build/android/LX-Music-v1.9.4-DailyMix-Universal.apk`，仅保存在本地，未随源码提交。通用包支持 arm64-v8a、armeabi-v7a、x86 和 x86_64，安装后无需连接电脑。加载新推荐和在线播放需要联网。
+
+已验证可直接覆盖同一签名的上一版 `LX-Music-v1.9.4-PlayAll-Themes-Universal.apk`。如果手机装的是签名不同的版本，请先备份歌单和设置，再卸载旧版并安装测试包。
 
 ### 启用内置聚合音源
 
 打开 **首页 → 音源管理 → 启用内置聚合音源**。Android 安装包包含来自 [pdone/lx-music-source 的快照](https://github.com/pdone/lx-music-source/tree/2792bff97ef92fbc8239e1a46d782f71a646ed2e) 的 17 个社区音源。聚合脚本按歌曲平台和音质尝试匹配线路，在线播放取决于上游服务当时的可用性。
 
 也可在「音源管理 → 自定义源管理 → 导入」中手动添加自定义源。
+
+### 本地构建与测试
+
+本分支使用 Node.js 18、JDK 17、Android SDK Platform 36、Build Tools 35.0.0 和 NDK 26.1.10909125。在 `android/local.properties` 中设置 `sdk.dir` 指向本机 SDK 目录，然后从仓库根目录执行以下命令。
+
+```sh
+npm ci
+node --test tests/recommendations.test.cjs
+npm run pack:android:debug
+```
+
+调试包位于 `android/app/build/outputs/apk/debug/`，无需配置发布签名，运行时需用 `npm start` 启动 Metro。要生成可独立运行的 APK，请先参照 [签名配置](./android/app/build.gradle) 在本地设置自己的签名密钥，再在 macOS 或 Linux 上执行 `cd android && ./gradlew :app:assembleRelease`。产物位于 `android/app/build/outputs/apk/release/`，文件名以 `-universal.apk` 结尾的是通用包。
 
 ## 说明
 
